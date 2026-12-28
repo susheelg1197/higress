@@ -16,7 +16,7 @@ jobs:
       HTTPBIN_IMAGE: mccutchen/go-httpbin:2.18.0
       REDIS_IMAGE: redis:7.4.1
       V: ${{ matrix.variant }}
-      REF: ${{ matrix.variant == 'baseline' && '7938ff60bd53d0497312d014b3ea1c797126e4e4' || '7952e78adf78b0a76a3a5bffe8a041d44d1ff6ce' }}
+      REF: ${{ matrix.variant == 'baseline' && '7938ff60bd53d0497312d014b3ea1c797126e4e4' || 'b83a4dccdccc8f5a15d4d30823d9a3ffaf858511' }}
       POLICY: ${{ matrix.policy }}
     steps:
       - uses: actions/checkout@v4
