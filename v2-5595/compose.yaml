@@ -1,0 +1,17 @@
+services:
+  redis:
+    image: ${REDIS_IMAGE}
+    ports: ["127.0.0.1:6379:6379"]
+  httpbin-a:
+    image: ${HTTPBIN_IMAGE}
+  httpbin-b:
+    image: ${HTTPBIN_IMAGE}
+  envoy:
+    image: ${HIGRESS_GATEWAY_IMAGE}
+    entrypoint: /usr/local/bin/envoy
+    command: -c /etc/envoy/envoy.yaml --component-log-level wasm:info
+    depends_on: [redis, httpbin-a, httpbin-b]
+    ports: ["127.0.0.1:10000:10000", "127.0.0.1:9901:9901"]
+    volumes:
+      - ${CASE_DIR}/envoy.yaml:/etc/envoy/envoy.yaml:ro
+      - ${WASM_PATH}:/etc/envoy/main.wasm:ro
