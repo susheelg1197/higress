@@ -16,7 +16,7 @@ jobs:
       HTTPBIN_IMAGE: mccutchen/go-httpbin:2.18.0
       REDIS_IMAGE: redis:7.4.1
       V: ${{ matrix.variant }}
-      REF: ${{ matrix.variant == 'baseline' && '7938ff60bd53d0497312d014b3ea1c797126e4e4' || 'e8df0f6353ccfb1e732b18168e9b358d8174d68b' }}
+      REF: ${{ matrix.variant == 'baseline' && '7938ff60bd53d0497312d014b3ea1c797126e4e4' || '5b2cc535aac1bb4c8f01bd5a6fea9acee997d05a' }}
       POLICY: ${{ matrix.policy }}
     steps:
       - uses: actions/checkout@v4
@@ -35,7 +35,7 @@ jobs:
         run: |
           set -euo pipefail
           for i in "$HIGRESS_GATEWAY_IMAGE" "$HTTPBIN_IMAGE" "$REDIS_IMAGE"; do
-            docker pull -q "$i"; docker image inspect -f '{{index .RepoDigests 0}}' "$i" | tee -a "$RUNNER_TEMP/out/images.txt"
+            for n in 1 2 3; do docker pull -q "$i" && break; sleep 5; done; docker image inspect -f '{{index .RepoDigests 0}}' "$i" | tee -a "$RUNNER_TEMP/out/images.txt"
           done
           docker run --rm --entrypoint /usr/local/bin/envoy "$HIGRESS_GATEWAY_IMAGE" --version | tee -a "$RUNNER_TEMP/out/images.txt"
           { uname -a; go version; docker version; docker compose version; } > "$RUNNER_TEMP/out/environment.txt"
