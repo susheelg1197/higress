@@ -9,15 +9,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - {variant: baseline, ref: 7938ff60bd53d0497312d014b3ea1c797126e4e4}
-          - {variant: fixed, ref: e8df0f6353ccfb1e732b18168e9b358d8174d68b}
+        variant: [baseline, fixed]
+        policy: [global_least_request, rate_limited, prefix_cache, cluster_metrics]
     env:
       HIGRESS_GATEWAY_IMAGE: higress-registry.cn-hangzhou.cr.aliyuncs.com/higress/gateway:v2.2.8
-      HTTPBIN_IMAGE: mccutchen/go-httpbin:v2.18.0
+      HTTPBIN_IMAGE: mccutchen/go-httpbin:2.18.0
       REDIS_IMAGE: redis:7.4.1
       V: ${{ matrix.variant }}
-      REF: ${{ matrix.ref }}
+      REF: ${{ matrix.variant == 'baseline' && '7938ff60bd53d0497312d014b3ea1c797126e4e4' || 'e8df0f6353ccfb1e732b18168e9b358d8174d68b' }}
+      POLICY: ${{ matrix.policy }}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0}
@@ -41,7 +41,7 @@ jobs:
           { uname -a; go version; docker version; docker compose version; } > "$RUNNER_TEMP/out/environment.txt"
       - name: Legs
         shell: bash
-        run: python3 v2-5595/run_v2.py "$V" "$RUNNER_TEMP/$V.wasm" "$RUNNER_TEMP/out" | tee "$RUNNER_TEMP/out/$V.txt"
+        run: python3 v2-5595/run_v2.py "$V" "$RUNNER_TEMP/$V.wasm" "$RUNNER_TEMP/out" "$POLICY" | tee "$RUNNER_TEMP/out/$V.txt"
       - name: Cleanup proof and hashes
         if: always()
         run: |
@@ -49,4 +49,4 @@ jobs:
           cd "$RUNNER_TEMP/out" && find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: "v2-5595-${{ matrix.variant }}", path: "${{ runner.temp }}/out"}
+        with: {name: "v2-5595-${{ matrix.variant }}-${{ matrix.policy }}", path: "${{ runner.temp }}/out"}

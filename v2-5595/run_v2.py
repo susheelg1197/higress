@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """V2 of higress#5595: abort and timeout legs through a real Envoy and Redis.
 
-usage: run_v2.py LABEL WASM OUT_DIR
+usage: run_v2.py LABEL WASM OUT_DIR [POLICY]
 Needs Docker Compose and HIGRESS_GATEWAY_IMAGE, HTTPBIN_IMAGE, REDIS_IMAGE.
 Prints one line per policy, leg and repeat, and writes all raw output to OUT_DIR.
 """
@@ -66,10 +66,11 @@ def envoy_config(plugin):
                          cluster("svc-b", ["httpbin-b"], 8080), cluster("outbound|6379||redis.static", ["redis"], 6379, True)]}}
 
 
-def main(label, wasm, out):
+def main(label, wasm, out, only=None):
     out = pathlib.Path(out).resolve(); out.mkdir(parents=True, exist_ok=True)
     failed = False
     for policy, plugin in POLICIES.items():
+        if only and policy != only: continue
         case = out / f"{label}-{policy}"; case.mkdir(exist_ok=True)
         (case / "envoy.yaml").write_text(json.dumps(envoy_config(plugin), indent=2))  # JSON is valid YAML
         env = {**os.environ, "CASE_DIR": str(case), "WASM_PATH": str(pathlib.Path(wasm).resolve())}
@@ -119,4 +120,4 @@ def main(label, wasm, out):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    main(*sys.argv[1:5])
