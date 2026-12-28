@@ -14,4 +14,5 @@ services:
     ports: ["127.0.0.1:10000:10000", "127.0.0.1:9901:9901"]
     volumes:
       - ${CASE_DIR}/envoy.yaml:/etc/envoy/envoy.yaml:ro
+      - ${CASE_DIR}/lds.yaml:/etc/envoy/lds.yaml:ro
       - ${WASM_PATH}:/etc/envoy/main.wasm:ro
